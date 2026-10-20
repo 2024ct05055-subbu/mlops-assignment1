@@ -57,9 +57,9 @@ def test_preprocessor_and_model_training():
     # Evaluate sanity threshold
     predictions = pipeline.predict(X)
     accuracy = np.mean(predictions == y)
-    assert accuracy > 0.70, (
-        f"Sanity accuracy checks failed! Expected >0.70, got {accuracy:.4f}"
-    )
+    assert (
+        accuracy > 0.70
+    ), f"Sanity accuracy checks failed! Expected >0.70, got {accuracy:.4f}"
 
 
 def test_prediction_output():
