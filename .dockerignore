@@ -1,6 +1,8 @@
-.git
-.venv
-__pycache__
-.pytest_cache
-mlruns
-*.ipynb
+__pycache__/
+*.pyc
+*.pyo
+.git/
+.github/
+repro_env/
+.pytest_cache/
+.ipynb_checkpoints/
