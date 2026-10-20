@@ -11,3 +11,4 @@ black
 pytest
 pytest-cov
 fastapi
+httpx2
