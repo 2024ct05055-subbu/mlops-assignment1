@@ -40,6 +40,12 @@ jobs:
       - name: Checkout Code
         uses: actions/checkout@v7
 
+      - name: Install flake8
+        run: pip install flake8
+
+      - name: Verify flake8 installation
+        run: flake8 --version
+
       - name: Run flake8
         run: flake8 .
 
@@ -86,7 +92,7 @@ jobs:
         run: pip install -r requirements.txt
 
       - name: Train Model
-        run: python train.py
+        run: python src/train.py
 
       - name: Upload Artifacts
         uses: actions/upload-artifact@v7
