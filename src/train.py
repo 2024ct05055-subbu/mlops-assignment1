@@ -13,49 +13,64 @@ from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import StandardScaler, OneHotEncoder
 from sklearn.linear_model import LogisticRegression
 
+
 def seed_everything(seed=42):
     random.seed(seed)
-    os.environ['PYTHONHASHSEED'] = str(seed)
+    os.environ["PYTHONHASHSEED"] = str(seed)
     np.random.seed(seed)
+
 
 def train_and_package():
     seed_everything(42)
 
     # Ensure output directories exist
-    os.makedirs('models', exist_ok=True)
+    os.makedirs("models", exist_ok=True)
 
     # Set MLflow experiment
     mlflow.set_experiment("heart-disease")
 
     # Load cleaned dataset
-    df = pd.read_csv('data/processed/heart_clean.csv')
-    X = df.drop(columns=['target'])
-    y = df['target']
+    df = pd.read_csv("data/processed/heart_clean.csv")
+    X = df.drop(columns=["target"])
+    y = df["target"]
 
-    numeric_cols = ['age', 'trestbps', 'chol', 'thalach', 'oldpeak']
-    categorical_cols = ['cp', 'restecg', 'slope', 'thal', 'sex', 'fbs', 'exang']
+    numeric_cols = ["age", "trestbps", "chol", "thalach", "oldpeak"]
+    categorical_cols = ["cp", "restecg", "slope", "thal", "sex", "fbs", "exang"]
 
     # Create preprocessor pipeline
-    numeric_transformer = Pipeline(steps=[
-        ('imputer', SimpleImputer(strategy='median')),
-        ('scaler', StandardScaler())
-    ])
+    numeric_transformer = Pipeline(
+        steps=[
+            ("imputer", SimpleImputer(strategy="median")),
+            ("scaler", StandardScaler()),
+        ]
+    )
 
-    categorical_transformer = Pipeline(steps=[
-        ('imputer', SimpleImputer(strategy='most_frequent')),
-        ('onehot', OneHotEncoder(handle_unknown='ignore', sparse_output=False))
-    ])
+    categorical_transformer = Pipeline(
+        steps=[
+            ("imputer", SimpleImputer(strategy="most_frequent")),
+            ("onehot", OneHotEncoder(handle_unknown="ignore", sparse_output=False)),
+        ]
+    )
 
-    preprocessor = ColumnTransformer(transformers=[
-        ('num', numeric_transformer, numeric_cols),
-        ('cat', categorical_transformer, categorical_cols)
-    ])
+    preprocessor = ColumnTransformer(
+        transformers=[
+            ("num", numeric_transformer, numeric_cols),
+            ("cat", categorical_transformer, categorical_cols),
+        ]
+    )
 
     # Pack full pipeline: preprocessing + estimator
-    full_pipeline = Pipeline(steps=[
-        ('preprocessor', preprocessor),
-        ('classifier', LogisticRegression(C=1.0, penalty='l2', solver='liblinear', random_state=42))
-    ])
+    full_pipeline = Pipeline(
+        steps=[
+            ("preprocessor", preprocessor),
+            (
+                "classifier",
+                LogisticRegression(
+                    C=1.0, penalty="l2", solver="liblinear", random_state=42
+                ),
+            ),
+        ]
+    )
 
     print("[INFO] Training full pipeline and logging to MLflow...")
 
@@ -69,7 +84,13 @@ def train_and_package():
 
         # Track cross-validation metrics on training
         cv = StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
-        metrics = {'accuracy': 'accuracy', 'precision': 'precision', 'recall': 'recall', 'f1': 'f1', 'roc_auc': 'roc_auc'}
+        metrics = {
+            "accuracy": "accuracy",
+            "precision": "precision",
+            "recall": "recall",
+            "f1": "f1",
+            "roc_auc": "roc_auc",
+        }
         cv_results = cross_validate(full_pipeline, X, y, cv=cv, scoring=metrics)
 
         # Log cross-validated metrics
@@ -80,7 +101,7 @@ def train_and_package():
         full_pipeline.fit(X, y)
 
         # Local export to joblib for Docker
-        joblib.dump(full_pipeline, 'models/model.joblib')
+        joblib.dump(full_pipeline, "models/model.joblib")
         print("[INFO] Successfully exported full pipeline to models/model.joblib")
 
         # Log Pipeline Model to MLflow with signature
@@ -90,9 +111,10 @@ def train_and_package():
             artifact_path="model",
             signature=signature,
             input_example=X.iloc[[0]],
-            serialization_format="cloudpickle"
+            serialization_format="cloudpickle",
         )
         print("[INFO] Successfully logged pipeline model to MLflow.")
 
-if __name__ == '__main__':
+
+if __name__ == "__main__":
     train_and_package()

@@ -2,6 +2,7 @@ import os
 import pandas as pd
 from ucimlrepo import fetch_ucirepo
 
+
 def load_and_save_raw():
     os.makedirs("data/raw", exist_ok=True)
     heart_disease = fetch_ucirepo(id=45)
